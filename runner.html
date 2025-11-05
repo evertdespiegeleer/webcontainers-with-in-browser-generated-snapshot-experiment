@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+
+<body>
+  <p>
+    Webcontainer starting... Check the console for details.
+  </p>
+  
+  <script type="module">
+    import { WebContainer } from 'https://esm.run/@webcontainer/api@1.6.1';
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.top = '0';
+    iframe.style.left = '0';
+    iframe.style.width = '100vw';
+    iframe.style.height = '100vh';
+    iframe.style.border = 'none';
+
+    const webcontainerInstance = await WebContainer.boot();
+    console.log('WebContainer instance:', webcontainerInstance);
+
+    // Load exported files from local storage
+    const exportedFilesBlob = await (await fetch('snapshot.bin')).arrayBuffer();
+    await webcontainerInstance.fs.mkdir('/app', { recursive: true });
+    await webcontainerInstance.mount(exportedFilesBlob, { mountPoint: './app' })
+
+    const runCommand = async (...args) => {
+      const process = await webcontainerInstance.spawn(...(args));
+      process.output.pipeTo(new WritableStream({
+        write(data) {
+          console.debug(data);
+        }
+      }));
+      await process.exit;
+      return process;
+    }
+
+    webcontainerInstance.on('server-ready', (port, url) => {
+      console.log(`Server is ready on port ${port} at URL: ${url}`);
+      iframe.src = url;
+      document.body.appendChild(iframe);
+    });
+
+    // Make all files executable. Kinda rough, but it doesn't hurt.
+    await runCommand('chmod', ['-R', '+x', '.'], {
+      cwd: './app'
+    });
+
+    await runCommand('./node_modules/vite/bin/vite.js', ['dev'], {
+      cwd: './app'
+    });
+  </script>
+</body>
+
+</html>

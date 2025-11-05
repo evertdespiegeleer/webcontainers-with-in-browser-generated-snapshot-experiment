@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+
+<body>
+  <p>
+    Not much to show here. Check the console (and eventually your downloads folder) to see the magic :)
+  </p>
+
+  <script type="module">
+    import { WebContainer } from 'https://esm.run/@webcontainer/api@1.6.1';
+
+    const webcontainerInstance = await WebContainer.boot();
+    console.log('WebContainer instance:', webcontainerInstance);
+
+    const runCommand = async (...args) => {
+      const process = await webcontainerInstance.spawn(...(args));
+      process.output.pipeTo(new WritableStream({
+        write(data) {
+          console.debug(data);
+        }
+      }));
+      await process.exit;
+      return process;
+    }
+
+    await runCommand('npm', ['create', '--yes', 'vite@8.0.2', '.', '--', '--no-interactive', '--template', 'react-ts']);
+
+    await runCommand('npm', ['install']);
+
+    console.log('Project setup complete.');
+
+    const data = await webcontainerInstance.export('.', { format: 'binary' });
+    const blob = new Blob([data], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'snapshot.bin';
+    a.click();
+    URL.revokeObjectURL(url);
+  </script>
+</body>
+
+</html>
