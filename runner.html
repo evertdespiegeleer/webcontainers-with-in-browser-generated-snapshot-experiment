@@ -10,9 +10,11 @@
   <p>
     Webcontainer starting... Check the console for details.
   </p>
-  
+
   <script type="module">
     import { WebContainer } from 'https://esm.run/@webcontainer/api@1.6.1';
+
+    const startDate = new Date();
 
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
@@ -34,7 +36,9 @@
       const process = await webcontainerInstance.spawn(...(args));
       process.output.pipeTo(new WritableStream({
         write(data) {
-          console.debug(data);
+          const date = new Date();
+          const timeDiff = date - startDate;
+          console.debug(`[+${timeDiff}ms] ${data}`);
         }
       }));
       await process.exit;

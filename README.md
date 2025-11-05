@@ -19,4 +19,6 @@ Copy `snapshot.bin` to the root of this repository. The runner expects it to be 
 ## See the snapshot being used
 Make sure the file server is (still) running.
 
-Point your browser to `http://localhost:8000/runner.html`. Checkout the console logs. A webcontainer will be spin up from the snapshot file, and the Vite+React project will be started. Once started, you should see the familiar Vite+React page rendered in an iframe. All this should happen quite fast thanks to the snapshot!
+Point your browser to `http://localhost:8000/runner.html`. Checkout the console logs. A webcontainer will be spin up from the snapshot file, and the Vite+React project will be started. Once started, you should see the familiar Vite+React page rendered in an iframe.
+
+All this should happen quite fast thanks to the snapshot.
